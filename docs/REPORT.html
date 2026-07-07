@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Hidden Chat Bot — Update Report v1.1.0</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#181b22; --line:#2a2f3a;
+    --fg:#e7ecf3; --muted:#9aa3b2;
+    --accent:#7cd9c2; --accent-2:#f59e6b; --danger:#ef4444; --ok:#22c55e;
+    --code:#11141a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+    font-family:Vazirmatn,Tahoma,Segoe UI,sans-serif;line-height:1.75;font-size:15px}
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 24px 80px}
+  header{
+    background:linear-gradient(135deg,#1a2230 0%,#0f1115 100%);
+    border:1px solid var(--line);border-radius:18px;padding:32px;margin-bottom:32px;
+    text-align:center;
+  }
+  header h1{margin:0 0 8px;font-size:30px;font-weight:800}
+  header p{margin:6px 0;color:var(--muted)}
+  .pill{display:inline-block;padding:4px 12px;border-radius:999px;
+    background:var(--accent);color:#0f1115;font-weight:700;font-size:13px}
+  h2{font-size:22px;margin:36px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:17px;margin:22px 0 8px;color:var(--accent)}
+  h4{font-size:14px;margin:14px 0 6px;color:var(--accent-2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 22px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .badge{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;
+    font-weight:700;margin-inline-end:6px}
+  .b-fix{background:#1e3a2a;color:#86efac}
+  .b-sec{background:#3a1e1e;color:#fca5a5}
+  .b-ux{background:#2a2233;color:#c4b5fd}
+  .b-new{background:#1e2a3a;color:#93c5fd}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;overflow-x:auto;direction:ltr;text-align:left;
+    font-family:'JetBrains Mono',Consolas,Menlo,monospace;font-size:13px;line-height:1.6}
+  code{background:#0c0f15;padding:1.5px 6px;border-radius:4px;direction:ltr;
+    display:inline-block;font-family:'JetBrains Mono',Consolas,monospace;font-size:13px}
+  .kw{color:#c084fc} .str{color:#86efac} .com{color:#6b7280;font-style:italic}
+  .num{color:#fbbf24} .fn{color:#7cd9c2}
+  table{width:100%;border-collapse:collapse;margin:12px 0}
+  th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right}
+  th{background:#1a1f2a;color:var(--accent);font-weight:700;font-size:13px}
+  .ok{color:var(--ok);font-weight:700}
+  .bad{color:var(--danger);font-weight:700}
+  .arrow{color:var(--muted);margin:0 8px}
+  ul{margin:8px 0;padding-inline-start:22px}
+  li{margin:5px 0}
+  details{background:var(--card);border:1px solid var(--line);
+    border-radius:10px;padding:10px 14px;margin:10px 0}
+  summary{cursor:pointer;font-weight:700;color:var(--accent)}
+  details[open] summary{margin-bottom:8px}
+  .ltr{direction:ltr;text-align:left}
+  .center{text-align:center}
+  .small{color:var(--muted);font-size:13px}
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 22px;margin:18px 0}
+  .toc a{color:var(--accent);text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  .toc ol{margin:6px 0;padding-inline-start:22px}
+  footer{margin-top:48px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="pill">Hidden Chat Bot</span>
+  <h1>🎭 گزارش به‌روزرسانی v1.1.0</h1>
+  <p>سخت‌سازی امنیتی + رفع باگ‌ها + بهبود تجربه کاربری</p>
+  <p class="small">aiogram 3 · SQLAlchemy 2 (async) · Telegram + Bale</p>
+</header>
+
+<div class="toc">
+  <b>📑 فهرست:</b>
+  <ol>
+    <li><a href="#summary">خلاصه تغییرات</a></li>
+    <li><a href="#bug1">۱) مخفی‌سازی کامل پنل ادمین</a></li>
+    <li><a href="#bug2">۲) رفع دکمه نمایش فرستنده</a></li>
+    <li><a href="#bug3">۳) جایگزینی Flag با Seen 👀</a></li>
+    <li><a href="#bug4">۴) دکمه تبلیغ به‌صورت لینک واقعی</a></li>
+    <li><a href="#sec">۵) ممیزی امنیتی</a></li>
+    <li><a href="#tests">۶) تست‌های smoke</a></li>
+    <li><a href="#files">۷) لیست فایل‌های تغییریافته</a></li>
+    <li><a href="#install">۸) نصب و اجرا</a></li>
+  </ol>
+</div>
+
+<!-- ============================== -->
+<h2 id="summary">📋 خلاصه تغییرات</h2>
+<div class="grid">
+  <div class="card">
+    <span class="badge b-sec">امنیت</span>
+    <h3>پنل ادمین کاملاً مخفی</h3>
+    <p>کاربر عادی حتی <b>نمی‌فهمه</b> چنین پنلی وجود داره. دستور <code>/admin</code> برای غیر ادمین‌ها <b>هیچ پاسخی نمی‌ده</b>.</p>
+  </div>
+  <div class="card">
+    <span class="badge b-fix">رفع باگ</span>
+    <h3>نمایش فرستنده فعال شد</h3>
+    <p>باگ Python operator-precedence که خروجی رو خالی می‌کرد رفع شد. حالا برای <b>هم ادمین هم مالک</b> کار می‌کنه.</p>
+  </div>
+  <div class="card">
+    <span class="badge b-ux">تجربه کاربری</span>
+    <h3>دکمه «پیامتو دیدم 👀»</h3>
+    <p>جایگزین «نشانه‌گذاری». با کلیک، یه نوتیف به فرستنده می‌ره و دکمه به <span class="ltr">«✅ دیده شد»</span> تبدیل می‌شه.</p>
+  </div>
+  <div class="card">
+    <span class="badge b-new">ویژگی جدید</span>
+    <h3>تبلیغ به‌صورت لینک واقعی</h3>
+    <p>دکمه inline زیر هر پیام که با کلیک به URL تنظیم‌شده توسط ادمین هدایت می‌شه. کاملاً قابل کانفیگ.</p>
+  </div>
+  <div class="card">
+    <span class="badge b-sec">امنیت</span>
+    <h3>محافظت در برابر HTML Injection</h3>
+    <p>تمام ورودی‌های کاربر (پیام خوش‌آمد، نام، یوزرنیم، ban_reason) با <code>html.escape</code> اسکیپ می‌شن.</p>
+  </div>
+  <div class="card">
+    <span class="badge b-sec">امنیت</span>
+    <h3>اعتبارسنجی URL تبلیغ</h3>
+    <p>فقط <code>http://</code> و <code>https://</code> پذیرفته می‌شه — جلوگیری از <code>javascript:</code> و schemeهای خطرناک دیگه.</p>
+  </div>
+</div>
+
+<!-- ============================== -->
+<h2 id="bug1">۱) مخفی‌سازی کامل پنل ادمین</h2>
+
+<h3>❌ مشکل پیشین</h3>
+<ul>
+  <li>دستور <code>/admin</code> برای کاربر عادی پاسخ <i>"این بخش فقط برای ادمین‌هاست"</i> می‌داد — این خودش وجود پنل رو لو می‌داد.</li>
+  <li>callbackهای ادمین برای غیر ادمین alert نشون می‌دادن.</li>
+  <li>state handler هایی مثل <code>do_broadcast</code> اصلاً <code>is_admin</code> رو دوباره چک نمی‌کردن (defense-in-depth شکست خورده بود).</li>
+  <li>در بعضی مسیرها (مثل <code>start_with_payload</code>) پارامتر <code>is_admin</code> به منوی اصلی پاس داده نمی‌شد، در نتیجه ادمین‌ها دکمه پنل رو نمی‌دیدن.</li>
+</ul>
+
+<h3>✅ اصلاحات</h3>
+
+<h4>۱.۱) دستور /admin برای کاربر عادی کاملاً ساکت</h4>
+<pre><span class="com"># bot/handlers/admin.py</span>
+<span class="kw">@router</span>.message(Command(<span class="str">"admin"</span>))
+<span class="kw">async def</span> <span class="fn">cmd_admin</span>(message, is_admin, is_owner, user_lang, **_):
+    <span class="com"># Silently ignore for non-admins so they can't even discover the panel exists.</span>
+    <span class="kw">if not</span> is_admin:
+        <span class="kw">return</span>
+    <span class="kw">await</span> message.answer(
+        t(<span class="str">"admin_panel"</span>, lang=user_lang),
+        reply_markup=admin_panel_kb(lang=user_lang, is_owner=is_owner),
+    )</pre>
+
+<h4>۱.۲) Helper برای deny ساکت</h4>
+<pre><span class="kw">async def</span> <span class="fn">_silent_deny</span>(cb: CallbackQuery) -> <span class="kw">None</span>:
+    <span class="str">"""Acknowledge the callback with NO text so we don't leak panel existence."""</span>
+    <span class="kw">try</span>:
+        <span class="kw">await</span> cb.answer()  <span class="com"># &lt;-- بدون متن، بدون alert</span>
+    <span class="kw">except</span> Exception:
+        <span class="kw">pass</span></pre>
+
+<h4>۱.۳) Defense-in-depth در state handlerها</h4>
+<pre><span class="kw">@router</span>.message(AdminFlow.waiting_broadcast)
+<span class="kw">async def</span> <span class="fn">do_broadcast</span>(message, state, is_admin, user_lang, bot, **_):
+    <span class="kw">await</span> state.clear()
+    <span class="com"># Defense-in-depth: re-check admin flag in case state was somehow set</span>
+    <span class="com"># without going through the inline button.</span>
+    <span class="kw">if not</span> is_admin:
+        <span class="kw">return</span>
+    ...</pre>
+
+<p class="small">✅ این چک در همه تابع‌های <code>ban_*_received</code>, <code>addadmin_received</code>, <code>deladmin_received</code>, <code>sponsor_add_received</code>, <code>promo_*_received</code> هم اضافه شده.</p>
+
+<h4>۱.۴) پاس دادن صحیح <code>is_admin</code></h4>
+<pre><span class="com"># start.py — قبل</span>
+<span class="kw">async def</span> <span class="fn">start_with_payload</span>(message, command, state, db_user, user_lang, bot, **_):
+    ...
+    <span class="kw">await</span> _send_main_menu(message, db_user, user_lang)  <span class="com"># ❌ is_admin پاس نمی‌شد</span>
+
+<span class="com"># start.py — بعد</span>
+<span class="kw">async def</span> <span class="fn">start_with_payload</span>(message, command, state, db_user, user_lang, <span class="num">is_admin</span>, bot, **_):
+    ...
+    <span class="kw">await</span> _send_main_menu(message, db_user, user_lang, is_admin=is_admin)  <span class="com"># ✅</span></pre>
+
+<!-- ============================== -->
+<h2 id="bug2">۲) رفع دکمه نمایش فرستنده</h2>
+
+<h3>❌ مشکل پیشین</h3>
+
+<h4>۲.۱) باگ Operator Precedence</h4>
+<pre><span class="com"># کد قبلی — وقتی username خالی باشه، کل info خالی می‌شد!</span>
+info = (
+    f<span class="str">"👁 &lt;b&gt;اطلاعات فرستنده&lt;/b&gt;\n\n"</span>
+    f<span class="str">"🆔 &lt;code&gt;{sender.tg_id}&lt;/code&gt;\n"</span>
+    f<span class="str">"👤 {sender.first_name or ''} {sender.last_name or ''}\n"</span>
+    f<span class="str">"🔗 @{sender.username}"</span> <span class="kw">if</span> sender.username <span class="kw">else</span> <span class="str">""</span>
+)</pre>
+<p class="small">به‌خاطر اولویت اپراتورها، شرط <code>if sender.username else ""</code> فقط روی آخرین خط اعمال نمی‌شد — روی <b>کل عبارت</b> اعمال می‌شد. در نتیجه اگر username نباشه، <code>info=""</code> می‌شد و یه پیام خالی فرستاده می‌شد.</p>
+
+<h4>۲.۲) reveal فقط برای owner، نه admin</h4>
+<pre>kb.button(text=..., callback_data=f<span class="str">"reveal:{sender_id}"</span>) <span class="kw">if</span> is_owner <span class="kw">else</span> ...
+<span class="com"># و در callback:</span>
+<span class="kw">if not</span> is_owner:  <span class="com"># ❌ ادمین‌ها نمی‌تونستن ببینن</span>
+    <span class="kw">await</span> cb.answer(t(<span class="str">"owner_only"</span>), show_alert=<span class="kw">True</span>)
+    <span class="kw">return</span></pre>
+
+<h3>✅ اصلاحات</h3>
+
+<pre><span class="com"># keyboards/inline.py — حالا برای ادمین/مالک هر دو نشون داده می‌شه</span>
+<span class="kw">if</span> is_admin_recipient:
+    kb.button(text=t(<span class="str">"btn_reveal"</span>, lang=lang),
+              callback_data=f<span class="str">"reveal:{message_db_id}"</span>)</pre>
+
+<pre><span class="com"># anon_message.py — callback بازنویسی‌شده</span>
+<span class="kw">@router</span>.callback_query(F.data.startswith(<span class="str">"reveal:"</span>))
+<span class="kw">async def</span> <span class="fn">cb_reveal</span>(cb, db_user, is_admin, user_lang, **_):
+    <span class="kw">if not</span> is_admin:
+        <span class="kw">await</span> cb.answer()  <span class="com"># ساکت — وجود دکمه لو نره</span>
+        <span class="kw">return</span>
+
+    db_id = <span class="fn">int</span>(cb.data.split(<span class="str">":"</span>, <span class="num">1</span>)[<span class="num">1</span>])
+    anon = <span class="kw">await</span> repo.get_anon_message(db_id)
+    <span class="kw">if not</span> anon:
+        <span class="kw">await</span> cb.answer(t(<span class="str">"user_not_found"</span>, lang=user_lang), show_alert=<span class="kw">True</span>)
+        <span class="kw">return</span>
+
+    <span class="com"># Security: فقط گیرنده‌ی همین پیام (که خودش ادمینه) می‌تونه reveal کنه</span>
+    <span class="kw">if</span> anon.recipient_id != db_user.tg_id:
+        <span class="kw">await</span> cb.answer()
+        <span class="kw">return</span>
+
+    sender = <span class="kw">await</span> repo.get_user_by_tg_id(anon.sender_id)
+    ...
+    <span class="com"># HTML-escape برای جلوگیری از injection</span>
+    first = html.escape(sender.first_name <span class="kw">or</span> <span class="str">""</span>)
+    last  = html.escape(sender.last_name  <span class="kw">or</span> <span class="str">""</span>)
+    full_name = (first + <span class="str">" "</span> + last).strip() <span class="kw">or</span> <span class="str">"—"</span>
+    username = f<span class="str">"@{html.escape(sender.username)}"</span> <span class="kw">if</span> sender.username <span class="kw">else</span> <span class="str">"—"</span>
+
+    info = t(<span class="str">"reveal_info"</span>, lang=user_lang,
+             tg_id=sender.tg_id, full_name=full_name, username=username)
+    <span class="kw">await</span> cb.message.answer(info)</pre>
+
+<!-- ============================== -->
+<h2 id="bug3">۳) جایگزینی Flag با Seen 👀</h2>
+
+<h3>❌ مشکل پیشین</h3>
+<p>دکمه <code>🚩 نشانه‌گذاری</code> هیچ کاربردی برای فرستنده نداشت — فقط یه فلگ داخلی روی پیام ست می‌کرد.</p>
+
+<h3>✅ اصلاحات</h3>
+
+<h4>۳.۱) ستون جدید در دیتابیس</h4>
+<pre><span class="com"># bot/database/models.py</span>
+<span class="kw">class</span> AnonMessage(Base):
+    ...
+    <span class="com"># Set when the recipient explicitly taps the "Seen 👀" button.</span>
+    <span class="com"># Used to prevent duplicate seen-notifications to the sender.</span>
+    seen_notified_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=<span class="kw">True</span>)</pre>
+
+<h4>۳.۲) Migration خودکار</h4>
+<pre><span class="com"># bot/database/db.py</span>
+_MIGRATIONS = [
+    (<span class="str">"add anon_messages.seen_notified_at"</span>,
+     <span class="str">"ALTER TABLE anon_messages ADD COLUMN seen_notified_at DATETIME"</span>),
+]
+
+<span class="kw">async def</span> <span class="fn">_apply_migrations</span>():
+    <span class="kw">async with</span> engine.begin() <span class="kw">as</span> conn:
+        <span class="kw">for</span> desc, sql <span class="kw">in</span> _MIGRATIONS:
+            <span class="kw">try</span>:
+                <span class="kw">await</span> conn.execute(text(sql))
+            <span class="kw">except</span> Exception <span class="kw">as</span> e:
+                <span class="kw">if</span> <span class="str">"duplicate"</span> <span class="kw">in</span> <span class="fn">str</span>(e).lower():
+                    <span class="kw">continue</span>  <span class="com"># قبلاً اعمال شده</span>
+                ...</pre>
+
+<h4>۳.۳) Repo helper اتمیک (exactly-once)</h4>
+<pre><span class="kw">async def</span> <span class="fn">mark_seen_notified</span>(message_db_id: <span class="fn">int</span>) -> <span class="fn">bool</span>:
+    <span class="str">"""Returns True only the FIRST time."""</span>
+    <span class="kw">async with</span> get_session() <span class="kw">as</span> session:
+        result = <span class="kw">await</span> session.execute(
+            select(AnonMessage).where(AnonMessage.id == message_db_id)
+        )
+        msg = result.scalar_one_or_none()
+        <span class="kw">if not</span> msg <span class="kw">or</span> msg.seen_notified_at <span class="kw">is not</span> <span class="kw">None</span>:
+            <span class="kw">return</span> <span class="kw">False</span>
+        msg.seen_notified_at = datetime.utcnow()
+        msg.is_read = <span class="kw">True</span>
+        <span class="kw">return</span> <span class="kw">True</span></pre>
+
+<h4>۳.۴) Callback handler</h4>
+<pre><span class="kw">@router</span>.callback_query(F.data.startswith(<span class="str">"seen:"</span>))
+<span class="kw">async def</span> <span class="fn">cb_seen</span>(cb, db_user, user_lang, bot, **_):
+    db_id = <span class="fn">int</span>(cb.data.split(<span class="str">":"</span>, <span class="num">1</span>)[<span class="num">1</span>])
+    anon = <span class="kw">await</span> repo.get_anon_message(db_id)
+    <span class="kw">if not</span> anon <span class="kw">or</span> anon.recipient_id != db_user.tg_id:
+        <span class="kw">await</span> cb.answer(); <span class="kw">return</span>
+
+    first_time = <span class="kw">await</span> repo.mark_seen_notified(db_id)
+    <span class="kw">if</span> first_time:
+        <span class="com"># 1) به فرستنده اطلاع بده</span>
+        sender = <span class="kw">await</span> repo.get_user_by_tg_id(anon.sender_id)
+        <span class="kw">await</span> bot.send_message(anon.sender_id,
+            t(<span class="str">"seen_notify_sender"</span>, lang=sender.lang <span class="kw">if</span> sender <span class="kw">else</span> <span class="str">"fa"</span>))
+        <span class="com"># 2) دکمه رو به «✅ دیده شد» تغییر بده</span>
+        <span class="kw">await</span> bot.edit_message_reply_markup(...,
+            reply_markup=anon_message_actions_kb(..., seen_already=<span class="kw">True</span>))
+        <span class="kw">await</span> cb.answer(t(<span class="str">"seen_notified_recipient"</span>, lang=user_lang))</pre>
+
+<p class="small">🔒 توجه: کلاینت بدون چک، حق ندارد پیامی که گیرنده‌اش نیست رو seen کنه. در ضمن، اگر دو بار کلیک کنه، فقط بار اول نوتیف فرستاده می‌شه (idempotent).</p>
+
+<!-- ============================== -->
+<h2 id="bug4">۴) دکمه تبلیغ به‌صورت لینک واقعی</h2>
+
+<h3>❌ مشکل پیشین</h3>
+<ul>
+  <li>متن تبلیغ به header الحاق می‌شد (نه زیر خود پیام).</li>
+  <li>متن خام بود — کلیک‌پذیر نبود.</li>
+  <li>منطق ذخیره‌سازی روی <code>SponsorChannel</code> هَک‌شده بود (یه sponsor مجازی با <code>chat_identifier="__promo_only__"</code> ساخته می‌شد).</li>
+</ul>
+
+<h3>✅ اصلاحات</h3>
+
+<h4>۴.۱) ذخیره در <code>BotSetting</code> (key-value سراسری)</h4>
+<pre><span class="com"># bot/database/repo.py</span>
+_PROMO_TEXT_KEY = <span class="str">"promo_button_text"</span>
+_PROMO_URL_KEY  = <span class="str">"promo_button_url"</span>
+
+<span class="kw">async def</span> <span class="fn">get_promo</span>() -> <span class="fn">tuple</span>[Optional[<span class="fn">str</span>], Optional[<span class="fn">str</span>]]:
+    text = <span class="kw">await</span> get_setting(_PROMO_TEXT_KEY)
+    url  = <span class="kw">await</span> get_setting(_PROMO_URL_KEY)
+    <span class="kw">if not</span> text <span class="kw">or not</span> url:
+        <span class="kw">return</span> <span class="kw">None</span>, <span class="kw">None</span>
+    <span class="kw">return</span> text, url
+
+<span class="kw">async def</span> <span class="fn">set_promo</span>(text, url):
+    <span class="kw">await</span> set_setting(_PROMO_TEXT_KEY, text)
+    <span class="kw">await</span> set_setting(_PROMO_URL_KEY,  url)</pre>
+
+<h4>۴.۲) Wizard دو مرحله‌ای در پنل ادمین</h4>
+<pre><span class="kw">@router</span>.callback_query(F.data == <span class="str">"admin:promo"</span>)
+<span class="kw">async def</span> <span class="fn">cb_promo</span>(cb, state, is_admin, user_lang, **_):
+    <span class="kw">if not</span> is_admin: <span class="kw">return await</span> _silent_deny(cb)
+    <span class="kw">await</span> state.set_state(AdminFlow.waiting_promo_text)
+    <span class="kw">await</span> cb.message.answer(t(<span class="str">"set_promo_text_prompt"</span>, lang=user_lang))
+
+<span class="com"># قدم ۱: متن دکمه</span>
+<span class="kw">@router</span>.message(AdminFlow.waiting_promo_text)
+<span class="kw">async def</span> <span class="fn">promo_text_received</span>(message, state, is_admin, user_lang, **_):
+    text = (message.text <span class="kw">or</span> <span class="str">""</span>).strip()
+    <span class="kw">if</span> text == <span class="str">"-"</span>:
+        <span class="kw">await</span> repo.clear_promo()
+        <span class="kw">return</span> <span class="kw">await</span> state.clear()
+    <span class="kw">await</span> state.update_data(promo_text=text[:<span class="num">64</span>])
+    <span class="kw">await</span> state.set_state(AdminFlow.waiting_promo_url)
+    <span class="kw">await</span> message.answer(t(<span class="str">"set_promo_url_prompt"</span>, lang=user_lang))
+
+<span class="com"># قدم ۲: لینک</span>
+<span class="kw">@router</span>.message(AdminFlow.waiting_promo_url)
+<span class="kw">async def</span> <span class="fn">promo_url_received</span>(message, state, is_admin, user_lang, **_):
+    url = (message.text <span class="kw">or</span> <span class="str">""</span>).strip()
+    <span class="kw">if not</span> (url.startswith(<span class="str">"http://"</span>) <span class="kw">or</span> url.startswith(<span class="str">"https://"</span>)):
+        <span class="kw">await</span> message.answer(t(<span class="str">"promo_invalid_url"</span>, lang=user_lang))
+        <span class="kw">return</span>  <span class="com"># استی توی همین state، دوباره تلاش کنه</span>
+    data = <span class="kw">await</span> state.get_data()
+    <span class="kw">await</span> repo.set_promo(text=data[<span class="str">"promo_text"</span>], url=url)
+    <span class="kw">await</span> state.clear()
+    <span class="kw">await</span> message.answer(t(<span class="str">"promo_saved"</span>, lang=user_lang))</pre>
+
+<h4>۴.۳) دکمه inline زیر هر پیام ناشناس</h4>
+<pre><span class="com"># bot/keyboards/inline.py</span>
+<span class="kw">def</span> <span class="fn">anon_message_actions_kb</span>(message_db_id, sender_id, lang=<span class="str">"fa"</span>,
+                            is_admin_recipient=<span class="kw">False</span>,
+                            promo_text=<span class="kw">None</span>, promo_url=<span class="kw">None</span>,
+                            seen_already=<span class="kw">False</span>):
+    kb = InlineKeyboardBuilder()
+    kb.button(text=t(<span class="str">"btn_reply"</span>, lang=lang), callback_data=f<span class="str">"reply:{message_db_id}"</span>)
+    kb.button(text=t(<span class="str">"btn_block"</span>, lang=lang), callback_data=f<span class="str">"block:{sender_id}"</span>)
+    seen_label = t(<span class="str">"btn_seen_done"</span> <span class="kw">if</span> seen_already <span class="kw">else</span> <span class="str">"btn_seen"</span>, lang=lang)
+    kb.button(text=seen_label,
+              callback_data=<span class="str">"seen:done"</span> <span class="kw">if</span> seen_already <span class="kw">else</span> f<span class="str">"seen:{message_db_id}"</span>)
+    <span class="kw">if</span> is_admin_recipient:
+        kb.button(text=t(<span class="str">"btn_reveal"</span>, lang=lang), callback_data=f<span class="str">"reveal:{message_db_id}"</span>)
+    <span class="kw">if</span> promo_text <span class="kw">and</span> promo_url:
+        kb.button(text=promo_text, url=promo_url)  <span class="com"># ⬅ دکمه URL واقعی</span>
+    kb.adjust(<span class="num">2</span>)
+    <span class="kw">return</span> kb.as_markup()</pre>
+
+<!-- ============================== -->
+<h2 id="sec">۵) ممیزی امنیتی</h2>
+
+<table>
+<thead>
+<tr><th>#</th><th>آسیب‌پذیری</th><th>وضعیت قبل</th><th>اصلاح</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>۱</td>
+<td>HTML Injection در welcome_message</td>
+<td class="bad">آسیب‌پذیر</td>
+<td class="ok">html.escape</td>
+</tr>
+<tr>
+<td>۲</td>
+<td>HTML Injection در first_name/username</td>
+<td class="bad">آسیب‌پذیر</td>
+<td class="ok">html.escape</td>
+</tr>
+<tr>
+<td>۳</td>
+<td>HTML Injection در ban_reason</td>
+<td class="bad">آسیب‌پذیر</td>
+<td class="ok">html.escape + truncate 255</td>
+</tr>
+<tr>
+<td>۴</td>
+<td>Inline-button URL schemes (javascript:, data:, ...)</td>
+<td class="bad">پذیرفته می‌شد</td>
+<td class="ok">فقط http(s)</td>
+</tr>
+<tr>
+<td>۵</td>
+<td>Admin command برای کاربر عادی پاسخ می‌داد</td>
+<td class="bad">وجود پنل لو می‌رفت</td>
+<td class="ok">silent ignore</td>
+</tr>
+<tr>
+<td>۶</td>
+<td>Admin callback ها alert نشون می‌دادن</td>
+<td class="bad">لو دادن وجود دکمه</td>
+<td class="ok">empty cb.answer()</td>
+</tr>
+<tr>
+<td>۷</td>
+<td>State handler ها بدون چک مجدد is_admin</td>
+<td class="bad">CWE-862</td>
+<td class="ok">re-check در همه</td>
+</tr>
+<tr>
+<td>۸</td>
+<td>cb_reveal اجازه می‌داد admin پیام بقیه رو ببینه</td>
+<td class="bad">leak by id-probing</td>
+<td class="ok">recipient_id check</td>
+</tr>
+<tr>
+<td>۹</td>
+<td>cb_seen قابل سوء‌استفاده توسط هر کاربر</td>
+<td class="bad">spoof seen</td>
+<td class="ok">recipient_id check</td>
+</tr>
+<tr>
+<td>۱۰</td>
+<td>Operator precedence در f-string نمایش فرستنده</td>
+<td class="bad">پاسخ خالی</td>
+<td class="ok">بازنویسی با t()</td>
+</tr>
+</tbody>
+</table>
+
+<details>
+<summary>۱۰.۱) نمونه payload های تست‌شده برای HTML Injection</summary>
+<pre><span class="com"># قبل از patch: این پیام به‌عنوان welcome توسط user A تنظیم می‌شد و</span>
+<span class="com"># به user B با parse_mode=HTML نمایش داده می‌شد:</span>
+<span class="str">"&lt;a href='https://evil.example/'&gt;اینجا کلیک کن&lt;/a&gt;"</span>
+<span class="com"># نتیجه: یه لینک کلیک‌پذیر در چت user B نمایش داده می‌شد!</span>
+
+<span class="com"># بعد از patch:</span>
+safe = html.escape(welcome_message)
+<span class="com"># نتیجه: متن خام &amp;lt;a href... نمایش داده می‌شه (بی‌خطر)</span></pre>
+</details>
+
+<!-- ============================== -->
+<h2 id="tests">۶) تست‌های smoke</h2>
+
+<pre>$ python3 /tmp/test_import.py
+✓ Config loaded: platform=telegram, api_base=https://api.telegram.org
+✓ Models OK
+✓ Router built. Total handlers: 46
+✓ Keyboards import OK
+✓ anon_message_actions_kb (admin+promo): 3 rows
+✓ anon_message_actions_kb (regular user, no promo): 2 rows
+  buttons: ['💬 پاسخ', '🚫 بلاک', 'پیامتو دیدم 👀']
+  ✓ no reveal button for non-admin recipient
+  main_menu (non-admin) buttons: ['🔗 لینک من', '🎁 دعوت دوستان', '⚙️ تنظیمات', '❓ راهنما', '🌐 زبان']
+  ✓ no admin button in main menu for non-admin
+  main_menu (admin) buttons: [..., '👑 پنل ادمین']
+  ✓ admin button visible for admin
+  ✓ get_promo() returns None when not set
+  ✓ promo persisted: ('📣 Click me', 'https://example.com')
+  ✓ clear_promo works
+  ✓ anon message saved id=1
+  ✓ mark_seen_notified is idempotent: first=True, second=False
+
+✅ ALL SMOKE TESTS PASSED</pre>
+
+<!-- ============================== -->
+<h2 id="files">۷) لیست فایل‌های تغییریافته</h2>
+
+<table>
+<thead><tr><th>فایل</th><th>وضعیت</th><th>توضیح</th></tr></thead>
+<tbody>
+<tr><td><code>bot/database/models.py</code></td><td class="ok">ویرایش</td><td>+ ستون <code>seen_notified_at</code></td></tr>
+<tr><td><code>bot/database/db.py</code></td><td class="ok">ویرایش</td><td>+ سیستم migration درون‌خطی</td></tr>
+<tr><td><code>bot/database/repo.py</code></td><td class="ok">ویرایش</td><td>+ 5 تابع جدید (get_anon_message, mark_seen_notified, get_promo, set_promo, clear_promo)</td></tr>
+<tr><td><code>bot/keyboards/inline.py</code></td><td class="ok">ویرایش</td><td>بازنویسی <code>anon_message_actions_kb</code> با signature جدید</td></tr>
+<tr><td><code>bot/handlers/anon_message.py</code></td><td class="ok">بازنویسی</td><td>seen receipt + reveal اصلاح‌شده + promo URL button</td></tr>
+<tr><td><code>bot/handlers/admin.py</code></td><td class="ok">بازنویسی</td><td>silent deny + two-step promo wizard + defense-in-depth</td></tr>
+<tr><td><code>bot/handlers/start.py</code></td><td class="ok">ویرایش</td><td>HTML-escape ورودی‌ها + پاس صحیح <code>is_admin</code></td></tr>
+<tr><td><code>bot/handlers/states.py</code></td><td class="ok">ویرایش</td><td>+ <code>waiting_promo_url</code></td></tr>
+<tr><td><code>bot/locales/translations.py</code></td><td class="ok">ویرایش</td><td>+ ترجمه‌های seen/reveal/promo</td></tr>
+<tr><td><code>bot/middlewares/rate_limit.py</code></td><td class="ok">ویرایش</td><td>callback ها از rate-limit مستثنی</td></tr>
+<tr><td><code>CHANGELOG.md</code></td><td class="ok">جدید</td><td>این به‌روزرسانی</td></tr>
+<tr><td><code>docs/REPORT.html</code></td><td class="ok">جدید</td><td>گزارش کامل (همین فایل)</td></tr>
+</tbody>
+</table>
+
+<!-- ============================== -->
+<h2 id="install">۸) نصب و اجرا</h2>
+
+<pre class="ltr"># 1. Install
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. Configure
+cp .env.example .env
+# edit .env: BOT_TOKEN, OWNER_ID, BOT_USERNAME, PLATFORM
+
+# 3. Run (migration ها به‌صورت خودکار اعمال می‌شن)
+python main.py</pre>
+
+<div class="card">
+  <b>⚙️ نکته مهم برای دیتابیس موجود:</b>
+  <p>اگر از نسخه قبلی روی همان دیتابیس SQLite بالا میای، در اولین اجرا یک <code>ALTER TABLE</code> برای اضافه‌کردن ستون <code>seen_notified_at</code> اجرا می‌شه — کاملاً امن و idempotent.</p>
+</div>
+
+<footer>
+  Hidden Chat Bot v1.1.0 · aiogram 3 · 2026<br>
+  ساخته‌شده با ❤️ و چاشنی کافئین.
+</footer>
+
+</div>
+</body>
+</html>

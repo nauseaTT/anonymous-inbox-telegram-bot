@@ -1,0 +1,24 @@
+# Author: nauseatt
+services:
+  bot:
+    build: .
+    image: anon-inbox-bot:latest
+    container_name: anon-inbox-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Keep the SQLite database on the named volume (overrides .env if set)
+      DATABASE_URL: sqlite+aiosqlite:////data/anon_inbox.db
+    volumes:
+      - anon_inbox_data:/data
+    # Long-poll bot needs no inbound ports; outbound to Telegram only.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  anon_inbox_data:
+    driver: local
